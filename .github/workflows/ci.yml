@@ -1,4 +1,4 @@
-name: Soroban contract checks
+name: Privacy lock checks
 on:
   push:
     branches: [main]
@@ -11,122 +11,16 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  contracts:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.91.0
-        with:
-          targets: wasm32v1-none
-          components: rustfmt, clippy
-      - name: Install pinned Stellar CLI (no accounts or network transactions)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download v27.1.0 --repo stellar/stellar-cli --pattern stellar-cli-27.1.0-x86_64-unknown-linux-gnu.tar.gz --dir "$RUNNER_TEMP/stellar"
-          tar -xzf "$RUNNER_TEMP/stellar/stellar-cli-27.1.0-x86_64-unknown-linux-gnu.tar.gz" -C "$RUNNER_TEMP/stellar"
-          echo "$RUNNER_TEMP/stellar" >> "$GITHUB_PATH"
-      - run: cargo fmt --all -- --check
-      - name: Audit Soroban source signatures with native Rust (not Python)
-        run: |
-          rustc --edition=2021 -D warnings tools/source-audit.rs -o "$RUNNER_TEMP/soroban-source-audit"
-          "$RUNNER_TEMP/soroban-source-audit"
-          rustc --edition=2021 --test -D warnings tools/source-audit.rs -o "$RUNNER_TEMP/soroban-source-audit-tests"
-          "$RUNNER_TEMP/soroban-source-audit-tests"
-      - name: Audit platform release boundary with native Rust
-        run: |
-          rustc --edition=2021 --test -D warnings tools/release-boundary-audit.rs -o "$RUNNER_TEMP/release-boundary-audit"
-          "$RUNNER_TEMP/release-boundary-audit"
-      - run: cargo test --workspace --locked
-      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
-      - run: cargo build --workspace --locked --target wasm32v1-none --release
-      - name: Enforce proof, disclosure and cross-wallet evidence before private transfer claims
-        run: python3 scripts/check_privacy_evidence.py
-      - name: Enforce issuer privacy and redemption remain independently unverified
-        run: python3 scripts/check_issuer_capabilities.py
-      - name: Validate the canonical privacy dependency lock (fail-closed NO_GO verdicts)
-        run: python3 scripts/verify_privacy_dependency_lock.py
-      - name: Re-hash pinned upstream privacy sources on GitHub
-        run: python3 scripts/verify_privacy_dependency_lock.py --sources
-      - name: Keep the forgeable Groth16 smoke-test setup quarantined
-        run: python3 scripts/check_forgeable_key_quarantine.py
-      - run: python3 -m unittest discover -s scripts -p 'test_*.py'
-      - run: python3 scripts/validate_protocol_v3.py
-      - run: python3 scripts/artifacts.py
-      - name: Independently verify every Soroban WASM and ABI digest
-        run: python3 scripts/verify_artifacts.py
-      - name: Ensure three-contract deployment preflight makes no live claims
-        run: python3 scripts/preflight_testnet.py
-      - run: python3 scripts/validate_manifest.py
-      - name: Reject unsigned or unsupported Testnet deployment evidence
-        run: python3 scripts/validate_deployment_evidence.py
-      - run: python3 scripts/verify_public_interface.py
-      - run: python3 scripts/benchmark.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: corridor-registry-${{ github.sha }}
-          path: artifacts/
-          if-no-files-found: error
-      - name: Archive offline operator kit (no credentials or transactions)
-        uses: actions/upload-artifact@v4
-        with:
-          name: stealthbridge-offline-testnet-kit-${{ github.sha }}
-          path: |
-            artifacts/
-            scripts/plan_testnet_release.py
-            scripts/verify_artifacts.py
-            scripts/preflight_testnet.py
-            scripts/validate_manifest.py
-            scripts/verify_public_interface.py
-            deployments/testnet/manifest.json
-            docs/UPGRADABLE-SOROBAN-OPERATIONS.md
-          if-no-files-found: error
-          retention-days: 14
-
-  smart-account-release-preflight:
-    name: Pinned smart-account artifacts (offline, no deployment)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 7
+  lock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: tools/smart-account-preflight/package-lock.json
-      - name: Install exact published dependency versions without package scripts
-        working-directory: tools/smart-account-preflight
-        run: npm ci --ignore-scripts
-      - name: Reject unsafe artifacts, false authorization and signing paths
-        working-directory: tools/smart-account-preflight
-        run: npm test
-      - name: Smart-account auth-entry signing helpers (offline unit tests)
-        working-directory: tools/smart-account-live
-        run: npm ci --ignore-scripts && npm test
-      # Live RPC verification stays a separate, operator-invoked, read-only
-      # preflight. It must never auto-deploy or silently extend TTL.
-
-  protocol-contracts:
-    name: Protocol execution, ZK & smart-account contracts
-    runs-on: ubuntu-24.04
-    env:
-      RUSTUP_TOOLCHAIN: stable
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32v1-none
-          components: rustfmt, clippy
-      - name: Test, lint, and compile operational Testnet protocol crates
-        run: |
-          for dir in contracts/settlement-adapter contracts/fee-vault contracts/privacy-verifier contracts/smart-account contracts/smart-account-factory; do
-            echo "=== Checking $dir ==="
-            cargo fmt --manifest-path "$dir/Cargo.toml" -- --check
-            cargo test --manifest-path "$dir/Cargo.toml"
-            cargo clippy --manifest-path "$dir/Cargo.toml" --all-targets -- -D warnings
-            cargo build --manifest-path "$dir/Cargo.toml" --release --target wasm32v1-none
-          done
-          (cd tools/privacy-rail-poc && cargo build --locked && cargo test --locked --features forgeable-test-setup)
-      - run: python3 scripts/validate_protocol_v3.py
+      - name: Privacy lock tests
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
+      - name: Canonical privacy lock (per-network release, fail-closed mainnet)
+        run: python3 scripts/verify_privacy_dependency_lock.py
+      - name: Pinned upstream source blobs
+        run: python3 scripts/verify_privacy_dependency_lock.py --sources

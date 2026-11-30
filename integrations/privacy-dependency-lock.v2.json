@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "canonical": true,
-  "supersedes": "integrations/upstream-source-lock.v1.json",
+  "supersedes": "integrations/upstream-source-lock.v1.json (removed in the confidential reset; see tag archive/pre-confidential-reset)",
   "recordedAt": "2026-11-27",
   "network": "testnet",
   "networkPassphrase": "Test SDF Network ; September 2015",
