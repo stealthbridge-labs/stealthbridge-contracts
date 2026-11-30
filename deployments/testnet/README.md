@@ -1,4 +1,7 @@
-# deployments/testnet
+# deployments/testnet (historical)
+
+> **Historical record.** These files document contracts StealthBridge deployed to Testnet before the confidential-payments reset (2026-11-30): governance registries, the custom smart account and factory, the settlement adapter, fee vault and a forgeable Groth16 verifier. Their source, the scripts referenced below and the validators were removed; the pre-reset state is tagged `archive/pre-confidential-reset`. Nothing here is part of the current product, and none of these contracts carries a private payment. The contracts StealthBridge uses now are pinned in `integrations/privacy-dependency-lock.v2.json`.
+
 
 ## Protocol Execution & Smart Account Release (v3 — 20 November 2026)
 

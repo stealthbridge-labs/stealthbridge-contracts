@@ -1,25 +1,16 @@
-# Security Policy — StealthBridge (contracts)
+# Security policy
 
 ## Scope
-This repository contains experimental **Stellar Testnet-only** smart contracts, Zero-Knowledge verifiers, and Smart Account primitives for StealthBridge. It is not audited financial software. Real funds, mainnet secrets, private payment spend notes, ZK witness secrets, operator signer keys, and actual bank/custody integration data must never be used.
 
-## Responsible reporting
-Do not disclose critical vulnerabilities or zero-day exploits in public GitHub issues or pull requests.
+This repository holds the canonical privacy lock, its verifier and the reproduction script. Upstream contracts (Stellar Private Payments, OpenZeppelin) are reported to their maintainers; tell us too if StealthBridge is affected. StealthBridge runs on **Stellar Testnet with test assets only**. The shielded pool it uses is unaudited and has a single-party trusted setup; see the [privacy model](https://github.com/stealthbridge-labs/stealthbridge-contracts/blob/main/PRIVACY-MODEL.md). Never use real funds, mainnet keys, real customer data or production secrets with it.
 
-If the repository's GitHub private vulnerability reporting is enabled, please submit reports via **Security → Report a vulnerability**. Otherwise, contact the maintainers privately to coordinate a responsible disclosure and review process.
+## Reporting a vulnerability
 
-Please include:
-- Impacted contract, function, or circuit ID
-- Deterministic, non-destructive reproduction steps or test vector
-- Expected vs. observed security property
-- Assessment of impact (e.g., unauthorized auth bypass, replay attack, state corruption)
+Do not open a public issue. Use GitHub private vulnerability reporting (**Security → Report a vulnerability**) on this repository, or contact the maintainers privately. Include the affected component, reproduction steps or a test vector, the expected and observed security property, and the impact. Do not include private keys, customer data or exploits against live networks.
 
-Do not include private keys, real customer data, or live network exploits.
+## Commitments
 
-## Cryptographic & Smart Contract Security Commitments
-- **Zero-Knowledge Verifiers:** `PrivacyVerifier` implements pairing checks over the BN254 curve with single-use nullifiers and expiring Merkle roots. Replay protection is enforced on-chain.
-- **Smart Accounts:** `StealthBridgeSmartAccount` validates WebAuthn secp256r1 passkey signatures and Ed25519 signatures with role-based policies, session key spending limits, and timelocked guardian recovery.
-- **Governance & Execution Gates:** Emergency pause controls fail closed. Uninitialized, paused, or mismatched contracts reject all state transitions.
-
-## Important
-No guarantee of financial security or transaction finality is made until formal verification, independent cryptographic audit, and mainnet governance deployment are complete. All deployments remain restricted to Stellar Testnet.
+- No StealthBridge-authored circuits, verifiers or trusted setups for anything that carries value.
+- Deploying, upgrading, extending or any admin call on a Stellar contract needs explicit owner approval. Simulation and RPC reads are fine.
+- Keep the lock the single source of truth; a lock change needs a matching evidence or script change.
+- Mainnet and real-money movement stay off until an audited pool, a multi-party trusted setup, an independent audit and an explicit owner decision.
