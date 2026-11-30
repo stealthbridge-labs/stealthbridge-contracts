@@ -1,5 +1,8 @@
+# Matches the toolchain the pinned Stellar Private Payments deployment was
+# built with (privacy lock: toolchain.rust 1.97.1, soroban-sdk 28.0.0,
+# Stellar CLI 30.0.1). scripts/reproduce_spp_pool.sh proves it byte-for-byte.
 [toolchain]
-channel = "1.91.0"
+channel = "1.97.1"
 profile = "minimal"
 components = ["rustfmt", "clippy"]
 targets = ["wasm32v1-none"]
