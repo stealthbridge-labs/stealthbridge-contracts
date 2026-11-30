@@ -2,7 +2,7 @@
 """Verify the canonical privacy dependency lock (integrations/privacy-dependency-lock.v2.json).
 
 Offline (default, CI): structure, hash formats, StrKey checksums, and a
-fail-closed verdict: a rail can never be GO while it records blockers, a
+fail-closed mainnet release: a rail can never be mainnet GO while it records blockers, a
 single-party ("local") trusted setup, or an unaudited upstream.
 
     python3 scripts/verify_privacy_dependency_lock.py            # offline
@@ -73,12 +73,19 @@ def validate(lock):
         crypto = rail.get("cryptography", {})
         audit = rail.get("audit", {}).get("status")
         require(audit in ("unaudited", "audited-at-snapshot", "audited"), f"{name}: unknown audit status")
-        verdict = rail.get("verdict")
-        require(verdict in ("NO_GO", "GO"), f"{name}: verdict must be NO_GO or GO")
-        if verdict == "GO":
-            require(not blockers, f"{name}: GO with open blockers")
-            require(crypto.get("trustedSetup") != "local", f"{name}: GO with a single-party trusted setup")
-            require(audit != "unaudited", f"{name}: GO while unaudited")
+        require("verdict" not in rail, f"{name}: a single verdict is ambiguous; use release.testnet and release.mainnet")
+        release = rail.get("release")
+        require(isinstance(release, dict), f"{name}: release must state testnet and mainnet separately")
+        require(release.get("testnet") in ("enabled-test-assets", "not-built"),
+                f"{name}: release.testnet must be enabled-test-assets or not-built")
+        require(release.get("mainnet") in ("NO_GO", "GO"), f"{name}: release.mainnet must be NO_GO or GO")
+        if release["testnet"] == "enabled-test-assets":
+            require(rail.get("testnetDeployment", {}).get("contracts"),
+                    f"{name}: a Testnet rail needs a locked Testnet deployment")
+        if release["mainnet"] == "GO":
+            require(not blockers, f"{name}: mainnet GO with open blockers")
+            require(crypto.get("trustedSetup") != "local", f"{name}: mainnet GO with a single-party trusted setup")
+            require(audit != "unaudited", f"{name}: mainnet GO while unaudited")
         for path, blob in rail.get("upstream", {}).get("sourceBlobs", {}).items():
             require(isinstance(path, str) and SHA1.match(blob or ""), f"{name}: bad source blob for {path}")
         for c in rail.get("testnetDeployment", {}).get("contracts", []):
@@ -173,7 +180,9 @@ def main():
     args = ap.parse_args()
     try:
         lock = validate(json.loads(LOCK.read_text()))
-        print(f"privacy lock OK: {', '.join(f'{r}={lock['rails'][r]['verdict']}' for r in RAILS)}")
+        print("privacy lock OK: " + ", ".join(
+            f"{r}=testnet:{lock['rails'][r]['release']['testnet']}/mainnet:{lock['rails'][r]['release']['mainnet']}"
+            for r in RAILS))
         if args.live:
             print(f"live Testnet WASM matches for {len(check_live(lock))} contracts")
         if args.sources:

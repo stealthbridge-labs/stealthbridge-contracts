@@ -5,7 +5,7 @@
   "recordedAt": "2026-11-27",
   "network": "testnet",
   "networkPassphrase": "Test SDF Network ; September 2015",
-  "policy": "ADR-0007 (workspace docs/adr/0007-privacy-architecture.md). No StealthBridge-authored circuit, verifier or proof system ships without independent cryptographic review (ADR-0002 \u00a72).",
+  "policy": "ADR-0007 (workspace docs/adr/0007-privacy-architecture.md). No StealthBridge-authored circuit, verifier or proof system ships without independent cryptographic review (ADR-0002 §2). Release status is per network (workspace CLAUDE.md section 3): NO_GO means no mainnet and no real value, never no Testnet.",
   "rails": {
     "personal-shielded-pool": {
       "upstream": {
@@ -157,7 +157,7 @@
       },
       "reproduction": {
         "poolWasm": "byte-identical",
-        "poolWasmDetail": "Rebuilt from deploymentCommit with Rust 1.97.1 and the released Stellar CLI 30.0.1 (#f2a7b741; GitHub asset digest 48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f) via `stellar contract build --optimize`: pool (830977a5\u2026, 43,033 B) and pool-gvk (0b034947\u2026, 49,086 B) are byte-identical to the WASM fetched from Testnet on 2026-11-27.",
+        "poolWasmDetail": "Rebuilt from deploymentCommit with Rust 1.97.1 and the released Stellar CLI 30.0.1 (#f2a7b741; GitHub asset digest 48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f) via `stellar contract build --optimize`: pool (830977a5…, 43,033 B) and pool-gvk (0b034947…, 49,086 B) are byte-identical to the WASM fetched from Testnet on 2026-11-27.",
         "proofAgainstLiveVerifier": "verified-by-simulation",
         "otherContracts": "asp-membership, asp-non-membership, public-key-registry and the three Groth16 verifiers (which embed their verification key) are verified against Testnet by hash, not yet rebuilt from source.",
         "proofAgainstLiveVerifierDetail": "A Groth16 proof generated with the released policy_tx_2_2_B proving key (upstream prover, Rust 1.97.1) is accepted by the live verifier CCGCOFDO... in a read-only simulation; tampered input, tampered proof, missing input and wrong-verifier cases are rejected. Evidence and replay: integrations/evidence/nethermind-policy-b-testnet-verifier.v1.json, `verify_privacy_dependency_lock.py --live-proof`.",
@@ -184,7 +184,11 @@
         "status": "unaudited",
         "evidence": "Upstream README: work in progress, not audited, not for production with real assets."
       },
-      "verdict": "NO_GO",
+      "release": {
+        "testnet": "enabled-test-assets",
+        "mainnet": "NO_GO",
+        "note": "Testnet with test assets and disposable keys only. The blockers below govern mainnet and real value."
+      },
       "blockers": [
         "Single-party (local) trusted setup for every circuit.",
         "Upstream code unaudited.",
@@ -250,7 +254,11 @@
         "scope": "Diff audit 9c5e279..2128f11 covering tokens/src/confidential (auditor, verifier, compliance, storage) and every Noir circuit; plus 'fbfde38..a5bd8cb' covering the confidential verifier.",
         "gap": "The release (ddc327eb) moved the package to packages/confidential; changes between snapshot 2128f11 and the release are not verified here. The client layer is out of scope (unaudited)."
       },
-      "verdict": "NO_GO",
+      "release": {
+        "testnet": "not-built",
+        "mainnet": "NO_GO",
+        "note": "Later, optional rail (CLAUDE.md section 4). Not built until the Personal rail works end to end."
+      },
       "blockers": [
         "No reviewed client implementation (keys, witnesses, proving, wallet state).",
         "No Testnet deployment to integrate against.",

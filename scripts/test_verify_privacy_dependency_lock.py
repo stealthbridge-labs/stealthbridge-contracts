@@ -10,16 +10,32 @@ LOCK = json.loads((Path(__file__).resolve().parents[1] / "integrations/privacy-d
 
 
 class PrivacyLockTest(unittest.TestCase):
-    def test_canonical_lock_validates_and_both_rails_are_no_go(self):
+    def test_canonical_lock_scopes_no_go_to_mainnet(self):
         lock = v.validate(copy.deepcopy(LOCK))
-        self.assertEqual({r: lock["rails"][r]["verdict"] for r in v.RAILS},
+        self.assertEqual({r: lock["rails"][r]["release"]["mainnet"] for r in v.RAILS},
                          {"personal-shielded-pool": "NO_GO", "business-confidential-token": "NO_GO"})
+        # Regression (CLAUDE.md section 3): NO_GO used to block Testnet too.
+        self.assertEqual(lock["rails"]["personal-shielded-pool"]["release"]["testnet"], "enabled-test-assets")
+        self.assertEqual(lock["rails"]["business-confidential-token"]["release"]["testnet"], "not-built")
+
+    def test_a_single_verdict_or_a_testnet_rail_without_a_deployment_is_refused(self):
+        for mutate in (
+            lambda l: l["rails"]["personal-shielded-pool"].update(verdict="NO_GO"),
+            lambda l: l["rails"]["personal-shielded-pool"].pop("release"),
+            lambda l: l["rails"]["personal-shielded-pool"]["release"].update(testnet="maybe"),
+            lambda l: l["rails"]["business-confidential-token"]["release"].update(testnet="enabled-test-assets"),
+        ):
+            lock = copy.deepcopy(LOCK)
+            mutate(lock)
+            with self.assertRaises(ValueError):
+                v.validate(lock)
 
     def test_go_is_refused_with_local_setup_blockers_or_unaudited_code(self):
         for mutate in (
-            lambda l: l["rails"]["personal-shielded-pool"].update(verdict="GO"),
-            lambda l: (l["rails"]["personal-shielded-pool"].update(verdict="GO", blockers=[])),
-            lambda l: (l["rails"]["business-confidential-token"].update(verdict="GO")),
+            lambda l: l["rails"]["personal-shielded-pool"]["release"].update(mainnet="GO"),
+            lambda l: (l["rails"]["personal-shielded-pool"]["release"].update(mainnet="GO"),
+                       l["rails"]["personal-shielded-pool"].update(blockers=[])),
+            lambda l: l["rails"]["business-confidential-token"]["release"].update(mainnet="GO"),
         ):
             lock = copy.deepcopy(LOCK)
             mutate(lock)
