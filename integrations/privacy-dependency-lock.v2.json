@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "canonical": true,
   "supersedes": "integrations/upstream-source-lock.v1.json (removed in the confidential reset; see tag archive/pre-confidential-reset)",
-  "recordedAt": "2026-11-27",
+  "recordedAt": "2026-12-01",
   "network": "testnet",
   "networkPassphrase": "Test SDF Network ; September 2015",
   "policy": "ADR-0007 (workspace docs/adr/0007-privacy-architecture.md). No StealthBridge-authored circuit, verifier or proof system ships without independent cryptographic review (ADR-0002 §2). Release status is per network (workspace CLAUDE.md section 3): NO_GO means no mainnet and no real value, never no Testnet.",
@@ -11,64 +11,65 @@
       "upstream": {
         "repository": "NethermindEth/stellar-private-payments",
         "license": "Apache-2.0 (workspace); circomlib LGPL-3.0; circuit artifacts carry GPL-3.0 tooling notices",
-        "deploymentCommit": "25f64658e5c26e0f7aac4b35e68f0fed1507cb83",
-        "deploymentCommitNote": "Commit that recorded the live Testnet deployment (deployments/testnet/deployments.json). The pool WASM rebuilt from it is code-identical to the on-chain WASM.",
+        "deploymentCommit": "95f1e4590b3ef0bec5d836d2f51d2b47b42e290e",
+        "deploymentCommitNote": "cli-v0.5.0 and circuits-v0.8 both tag this commit; its deployments/testnet/deployments.json records the live Testnet deployment (redeployed 2026-12-01 at ledger 6008353 with the ceremony keys, upstream #857). Re-pinned from 25f64658 because the cli-v0.4.0 / npm 0.4.0 client predates upstream #814 (post-quantum note encryption) and the 25f64658 registry refuses its 32-byte encryption keys (InvalidKeyLength = 1), so the previous pin had no working released client.",
         "cliRelease": {
-          "tag": "cli-v0.4.0",
-          "commit": "cebb972b5872cba3a1cc40bcdfab297168ccc1d7",
+          "tag": "cli-v0.5.0",
+          "commit": "95f1e4590b3ef0bec5d836d2f51d2b47b42e290e",
           "assetSha256": {
-            "dist.tar.gz": "901b10dc30dc75668993926b8bcb37fa1471d10c00437bf935334b7049b65d0d",
-            "source-bundle.tar.gz": "33f5d54ea70eb01a96409b62b60576ba0b13f4de5e935931651e9711266a4812"
+            "dist.tar.gz": "32b7aeff41e91248e2a2a4544d6c18db86dfd644ff400c513b88f8d31c53298a",
+            "source-bundle.tar.gz": "431cf2b4ba7043d7e1f57c625efb7b283294660b9db1fa031b0c5f29627bd87e",
+            "spp-x86_64-unknown-linux-gnu.tar.gz": "858ccdd6f60b3888674ea2338b0aab3bd4fe6c2fc167a5581ee48dbe0a9e82d9"
           }
         },
         "circuitsRelease": {
-          "tag": "circuits-v0.7",
-          "commit": "b2a3ace011e80201d356eb233c1448caf6e5faad",
-          "builtFromCommit": "801b311d22aff86f1b0802b6de4946758f5c2fef",
+          "tag": "circuits-v0.8",
+          "commit": "95f1e4590b3ef0bec5d836d2f51d2b47b42e290e",
+          "circuitsJsonMetaCommit": "1f3b70d582753dd4c84535208a4ba41a33765ea3",
           "circom": "2.2.3",
           "circomlibCommit": "35e54ea21da3e8762557234298dbb553c175ea8d",
           "circomWitnessRs": "0.3.0"
         },
         "npmClient": {
           "package": "stellar-private-payments",
-          "version": "0.4.0",
-          "integrity": "sha512-0tTi9HcR2tYnacnfVfB6tVQNRvZSlJpAIk58ya3bvAuDBrNm4PiYBgNfNyhDHJxBlywnpk8spQVWbY58bfGvog==",
-          "sourceProvenance": "unbound: the registry entry has no gitHead, so the tarball is not yet tied to a source commit"
+          "version": "0.5.0",
+          "integrity": "sha512-IZIm51UCqW4VexwCXhdjziMuOKLGg4s4oiO3TiUpg4+q0emZil6p9BorfdcO2/c4UQzE8qzbe0tPcimE5e6n3Q==",
+          "sourceProvenance": "npm SLSA provenance (registry attestation) binds 0.5.0 to 95f1e4590b3ef0bec5d836d2f51d2b47b42e290e, built by .github/workflows/release.yml on main. (0.4.0 was likewise bound to cebb972, the cli-v0.4.0 commit.)"
         },
         "sourceBlobs": {
           "circuits/src/policy_tx_2_2.circom": "bb6b47b867ca0928eeb8f93d63465f778f1a60a8",
           "circuits/src/core/merkle.rs": "0599bdf12cb71484bbdf75ca0cc6b032f39905bb",
           "contracts/pool/src/lib.rs": "1ad5516caa3d0f804c90cb8c41443121657320c6",
           "contracts/circom-groth16-verifier/src/lib.rs": "3bca329d7a4e92144f7742fd8c58249a32fd5e0e",
-          "deployments/testnet/circuits.json": "331712224e34dbd44c3789feed7ac1344526b9a9",
-          "deployments/testnet/deployments.json": "4745091de04af3fc735f96cce2d4533fb4f69441"
+          "deployments/testnet/circuits.json": "4ed52d2112aca15c1ee504ad141c62284eedcf55",
+          "deployments/testnet/deployments.json": "18e1ec3bf5eb359aa0324b46a59be5ba7d27eaae"
         }
       },
       "toolchain": {
         "rust": "1.97.1",
-        "sorobanSdk": "28.0.0#48d506712f964094d14176e2f0b02afcd1054567",
+        "sorobanSdk": "29.0.1#e1671a0cb58d4b8c0bb8de115caf080ca01676e8",
         "stellarCli": "30.0.1#f2a7b74175c34585f3b30a1abf42a2d41cbcc390",
-        "evidence": "Read from the contractmetav0 section (rsver, rssdkver, cliver) of the WASM fetched from Testnet."
+        "evidence": "Read from the contractmetav0 section (rsver, rssdkver, cliver) of the pool WASM fetched from Testnet on 2026-12-01."
       },
       "cryptography": {
         "proofSystem": "Groth16",
         "curve": "BN254",
         "hash": "Poseidon2",
         "circuitForLivePolicy": "policy_tx_2_2_B",
-        "trustedSetup": "local",
-        "trustedSetupNote": "Every circuit in circuits.json records setup=local: a single-party setup whose operator could forge proofs. Testnet research only; NO_GO for any value-bearing use.",
+        "trustedSetup": "ceremony",
+        "trustedSetupNote": "Every circuit in circuits.json at the pin records setup=ceremony: upstream's small, best-effort multi-party ceremony (deployments/testnet/circuit_keys/README.md). Upstream itself asks for a larger, more decentralized ceremony before mainnet. Testnet only.",
         "circuitArtifacts": {
           "policy_tx_2_2_B": {
             "r1cs": "3cd79e47a124b99d3ec698dcf63938fe5bb51a05ff13b7b3d98a854336bbaa7c",
             "graph.bin": "d4dc29962f760ce9ed5ddbab3619e3c0502daa02d6b8a608d77df330cff6a397",
-            "proving_key.bin": "16721797e783b728d82276ac2a333d18a7479ded69af5241556d20e0130e4244"
+            "proving_key.bin": "e529746ecb50bbbf7f784f8f7cc349f130eba70a410398ca5bb07281f2f6ae9c"
           }
         },
-        "circuitArtifactCheck": "All 51 released artifacts in cli-v0.4.0 dist match deployments/testnet/circuits.json (2026-11-27)."
+        "circuitArtifactCheck": "R1CS and witness graph for policy_tx_2_2_B are unchanged from circuits-v0.7; only the proving/verification keys changed (ceremony)."
       },
       "testnetDeployment": {
         "source": "deployments/testnet/deployments.json at deploymentCommit",
-        "deploymentLedger": 5936728,
+        "deploymentLedger": 6008353,
         "operator": "Nethermind (third party). Pool admin and association-set lists are controlled by its admin account, not by StealthBridge.",
         "contracts": [
           {
@@ -76,108 +77,96 @@
             "asset": "native",
             "policy": "blocklist",
             "gvk": "off",
-            "id": "CCW3LL6DAYESXPLCI5XVHYAM2I6XOW7PUAZLXDH4UAVETQN332B5XIHL",
-            "wasmSha256": "830977a55b6e28ba8388fde5e4ffaa67dba6bbaca5e9d4cd94c2f644bb4c41fb",
-            "wasmBytes": 43033
+            "id": "CCVQ542UHTVJ7IMRH4A4X5IPPY5FTOHONQLFXBKRAOTSQBIIBW7RR3ZI",
+            "wasmSha256": "12f113fd0c65d9270b2b0d1f140228ceaa2534fa2f8da595336aa4db96848fa1",
+            "wasmBytes": 43628
           },
           {
             "role": "pool",
             "asset": "native",
             "policy": "blocklist",
             "gvk": "traceable",
-            "id": "CAJAMQMMM5CMRY6OOHFAZSDN2UXX5ACXGF2VANERZLXWTUMCDICYW6TO",
-            "wasmSha256": "0b03494796e66c2df3e731a0bfa34c62194d91ef95e409f6d7ba694abe081165",
-            "wasmBytes": 49086
+            "id": "CAVKVIEFOC4B3AZA5MSU4MJH2V7ULR2BDUJSVKHK7V34YSAOTWH7TOOE",
+            "wasmSha256": "5085a0c3adc7d2b85bc280be3c170dd044d5389c5730d5b20959a5063c037b67",
+            "wasmBytes": 49683
           },
           {
             "role": "pool",
             "asset": "native",
             "policy": "blocklist",
             "gvk": "viewOnly",
-            "id": "CAP74XRK6XWUYL2BTVWHUBUPOB5UHXFDRNK6LAFP42RRC7EWYORFSFZH",
-            "wasmSha256": "0b03494796e66c2df3e731a0bfa34c62194d91ef95e409f6d7ba694abe081165",
-            "wasmBytes": 49086
+            "id": "CA4S52TVEJPR22FQ7YOMFJGPSHDZA45CI5A6RFODWZZFGQM7MXATP6VP",
+            "wasmSha256": "5085a0c3adc7d2b85bc280be3c170dd044d5389c5730d5b20959a5063c037b67",
+            "wasmBytes": 49683
           },
           {
             "role": "pool",
             "asset": "EURC:GB3Q6QDZYTHWT7E5PVS3W7FUT5GVAFC5KSZFFLPU25GO7VTC3NM2ZTVO",
             "policy": "blocklist",
             "gvk": "off",
-            "id": "CBQNV6RSE42CUKGWYCPPWKALTKCQJFDJKGAFYCICZJ7DO6JMCUCZRYWX",
-            "wasmSha256": "830977a55b6e28ba8388fde5e4ffaa67dba6bbaca5e9d4cd94c2f644bb4c41fb",
-            "wasmBytes": 43033
+            "id": "CC3ON5MXB3BC6GIOUG55XKGZWOI6J7D62FROSO7ELUNPP6R2AQMJHLXZ",
+            "wasmSha256": "12f113fd0c65d9270b2b0d1f140228ceaa2534fa2f8da595336aa4db96848fa1",
+            "wasmBytes": 43628
           },
           {
             "role": "groth16-verifier",
             "key": "B",
-            "id": "CCGCOFDOT5BLUK75IJM7WDTJZNWEATYY2Z7ZWVPWCC4BUFT6WYH26DNJ",
-            "wasmSha256": "2a65dacf8b9255b11d4c6a06c5dbd1e60309cdcd26656bd3dece15508af6730f",
+            "id": "CAVJXXERGEV7NB2YHCY4JOGMS4XRLTCHMTS4AZ2FRKYGYRDFMPDDK3QN",
+            "wasmSha256": "d04e936fc9f8d25ad6d0938c18cca132b9ff27052b9446ab20be28baa87ab112",
             "wasmBytes": 4646
           },
           {
             "role": "groth16-verifier",
             "key": "B_gvk_T",
-            "id": "CAGY64AXMW54ZI2RE6MUEYCTFJ5XVMRZQNOBXW7JN3OZIEIDLJCTYKYX",
-            "wasmSha256": "5ac409020836e1a5afa0eb11635ba6eb5fd1d1b4395d3fab6b6ea47d942384c4",
+            "id": "CAD62LCTZTK7ASWO3EIP6QPWUDOMZ257UCHCJUTILGWJGEIUW4PJPGVA",
+            "wasmSha256": "f9bb458aca0e103638b21c375e2ce69c21753f09722e56b1226201644b836800",
             "wasmBytes": 6118
           },
           {
             "role": "groth16-verifier",
             "key": "B_gvk_V",
-            "id": "CDAT6XQV2W4PJQUEQ5VGHV4ORZQ6N3VYMJUETQ5ALYKOBJMZ2A5BYCMB",
-            "wasmSha256": "4a338693d91e72088d0b008a81670363bc8fa775bc3ce3ed79d3c2297a2e1f71",
+            "id": "CCPJXGH6QF2BN4J6HJ5NIEFWLIFTXHVR6NEAD3SQLC2HD54MXDMT7WDW",
+            "wasmSha256": "2c2c18f8ec4e33bedcaa3ea7ef7c9812e9b9222bd2a554e016635ed4a74cff03",
             "wasmBytes": 5478
           },
           {
             "role": "asp-membership",
-            "id": "CA6LPZEAKZJD4F5R2GRVI4KNZBJMK7II3GXKDIWD7ZCKPJAHTLCTGQ7M",
-            "wasmSha256": "3fe2e1699294c62618b1420fb80a81b0f6ceb886a00d7ab4860303e651a31aec",
-            "wasmBytes": 22326
+            "id": "CC26UWXBC4R4BY6ZYVR4AEMO7B3GFFNACTP4INEFBYY6VBLHC6C5Z2IB",
+            "wasmSha256": "200de644766c89997722af58e4aa7aec8ccdd2b3f8416aedd22179c280f2cf2c",
+            "wasmBytes": 22386
           },
           {
             "role": "asp-non-membership",
-            "id": "CBDFZZZENBZTC4R2PEHTTBJR7SJLAW2UL3PBK7TO5TU2R4SVW67VVZJP",
-            "wasmSha256": "0c2db3f552b866338f5371d2f4a5d8c4dbab0ee6486a4f8151bce9c9e366ba2e",
-            "wasmBytes": 39897
+            "id": "CBXH44FMBAFG2BDW45PPGNSHDROBB3TBXHIP76VJRM6EOS5RMGPCBERJ",
+            "wasmSha256": "eefb615178e50dc55931fa4d1bf51bc3ea42176fcca80492f302d2695c91e9cc",
+            "wasmBytes": 40570
           },
           {
             "role": "public-key-registry",
-            "id": "CDWAK76PYFEJDBLJGKPYNZAUP7CPVM5BEALB5S2KLV35RNXVAXWVRQ3V",
-            "wasmSha256": "69536f7ce9dc24456484547ec169642bf682d8ccc5499b0d711abc5ad23d919b",
+            "id": "CCBS7EWK4FVHAZ6FFYDHCPCWCWQCXANQFCACVI4R5357KY6NQNWR4EXS",
+            "wasmSha256": "10bf90eff73ba77b502345562fe1d3b1b72647f48f9dd32be3590dc6e07fc91d",
             "wasmBytes": 8990
           },
           {
             "role": "public-key-registry-verifier",
-            "id": "CCZUEBGVJ6VYX6Y5KLGVHCJQVZRRGRORWVYBCTJWXRF554QSNR7JD2IL",
-            "wasmSha256": "3f8d6905984bf8f3f1ad55e4ef7b08d258c23a195a7d4aab6fef9ccf484795f3",
+            "id": "CDZ42C6UM3H3VKUOHQ5M3GDM65YQYBAQQDPIZPS7NQSBNEXM6QBTKYDT",
+            "wasmSha256": "2ba5b3f6ffb544cb5b3fcb10812fb285d5027e288c595d5b6840e9b8279ccb20",
             "wasmBytes": 4198
           }
         ],
-        "supersededDeployment": "Pool CBKLEZ3T7EFGQS3OFB4KGAAKEZ3KF2YJTWBOXWKUIKTIFWJ56UF6SNKI and its companions (cited in ADR-0006 on 2026-11-26) were replaced by this redeployment."
+        "supersededDeployment": "Deployment of 25f64658 (pool CCW3LL6D…, EURC pool CBQNV6RS…, verifier CCGCOFDO…, registry CDWAK76P…; pinned 2026-11-27) and before it CBKLEZ3T… (ADR-0006). Its pools still answer but upstream no longer uses them."
       },
       "reproduction": {
         "poolWasm": "byte-identical",
-        "poolWasmDetail": "Rebuilt from deploymentCommit with Rust 1.97.1 and the released Stellar CLI 30.0.1 (#f2a7b741; GitHub asset digest 48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f) via `stellar contract build --optimize`: pool (830977a5…, 43,033 B) and pool-gvk (0b034947…, 49,086 B) are byte-identical to the WASM fetched from Testnet on 2026-11-27.",
-        "proofAgainstLiveVerifier": "verified-by-simulation",
-        "otherContracts": "asp-membership, asp-non-membership, public-key-registry and the three Groth16 verifiers (which embed their verification key) are verified against Testnet by hash, not yet rebuilt from source.",
-        "proofAgainstLiveVerifierDetail": "A Groth16 proof generated with the released policy_tx_2_2_B proving key (upstream prover, Rust 1.97.1) is accepted by the live verifier CCGCOFDO... in a read-only simulation; tampered input, tampered proof, missing input and wrong-verifier cases are rejected. Evidence and replay: integrations/evidence/nethermind-policy-b-testnet-verifier.v1.json, `verify_privacy_dependency_lock.py --live-proof`.",
+        "poolWasmDetail": "Rebuilt from deploymentCommit 95f1e45 with Rust 1.97.1 and the released Stellar CLI 30.0.1 (#f2a7b741) via scripts/reproduce_spp_pool.sh on 2026-12-02: pool (12f113fd…, 43,628 B) and pool-gvk (5085a0c3…, 49,683 B) are byte-identical to the WASM fetched from Testnet on 2026-12-01.",
+        "proofAgainstLiveVerifier": "superseded",
+        "otherContracts": "asp-membership, asp-non-membership, public-key-registry, the registry verifier and the three Groth16 verifiers are verified against Testnet by hash (the ASP and registry-verifier hashes also match deployments.json), not yet rebuilt from source.",
+        "proofAgainstLiveVerifierDetail": "integrations/evidence/nethermind-policy-b-testnet-verifier.v1.json targets the previous verifier CCGCOFDO… and proving key; it is kept as history and `--live-proof` fails until it is regenerated for CAVJXXER…. Real Testnet transactions from scripts/spp_e2e.sh exercise the live verifier instead.",
         "integrationRules": [
           "The Groth16 verifier alone accepts non-canonical public inputs (x + r). The pool rejects them before verifying (NonCanonicalPublicInput = 13). StealthBridge must never call a verifier directly without canonicalizing public inputs."
         ],
         "upstreamTestSuite": {
-          "run": "2026-11-27, e2e-tests at deploymentCommit with the released Testnet proving keys, R1CS and verification keys staged in place of locally generated ones (Rust 1.97.1)",
-          "passed": 44,
-          "failed": 10,
-          "adversarialPassed": [
-            "transact_rejects_tampered_output_commitment",
-            "transact_rejects_a_settled_proof_and_its_field_aliases",
-            "a_blocklist_write_voids_a_real_proof_built_before_it",
-            "a_re_point_to_an_allowlist_without_the_leaf_refuses_a_real_proof",
-            "a_real_deposit_is_refused_while_deposits_are_paused",
-            "withheld_history::* (balances refused when chain history differs)",
-            "all_transact_graphs_prove_and_verify"
-          ],
-          "knownUpstreamFailures": "All 10 failures are tests::pool_execute::* (client deposit flow): the offline fixture's paying account holds 0 tokens (InsufficientBalance). Upstream CI fails the same tests on this commit (run 45874023128). The client deposit path is therefore not green at the pin."
+          "run": "not re-run at 95f1e45; the 2026-11-27 run (44 passed, 10 client deposit-flow failures) was at the previous pin 25f64658."
         }
       },
       "audit": {
@@ -190,12 +179,11 @@
         "note": "Testnet with test assets and disposable keys only. The blockers below govern mainnet and real value."
       },
       "blockers": [
-        "Single-party (local) trusted setup for every circuit.",
+        "Trusted setup is a small, best-effort ceremony; upstream asks for a larger, decentralized one before mainnet.",
         "Upstream code unaudited.",
         "Pools, admin and association sets are operated by a third party.",
-        "npm client 0.4.0 not yet bound to a source commit.",
         "Durable note and event indexing beyond the ~7-day RPC event window not yet built.",
-        "Upstream client deposit-flow tests (pool_execute) fail at the pinned commit, upstream CI included."
+        "Upstream test suite not yet re-run at the new pin, and no USDC pool on Testnet."
       ]
     },
     "business-confidential-token": {

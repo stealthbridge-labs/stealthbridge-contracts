@@ -99,27 +99,44 @@ class ProofEvidenceTest(unittest.TestCase):
     EVIDENCE = json.loads((Path(__file__).resolve().parents[1] /
                            "integrations/evidence/nethermind-policy-b-testnet-verifier.v1.json").read_text())
 
+    @classmethod
+    def lock_for_evidence(cls):
+        """The evidence was recorded against the 2026-11-27 deployment; the replay
+        logic is tested against a lock describing that deployment."""
+        lock = copy.deepcopy(LOCK)
+        rail = lock["rails"]["personal-shielded-pool"]
+        rail["cryptography"]["circuitArtifacts"][cls.EVIDENCE["circuit"]].update(
+            {"proving_key.bin": cls.EVIDENCE["provingKeySha256"], "r1cs": cls.EVIDENCE["r1csSha256"]})
+        for vid in {c["verifier"] for c in cls.EVIDENCE["cases"]}:
+            rail["testnetDeployment"]["contracts"].append(
+                {"role": "groth16-verifier", "id": vid, "wasmSha256": "0" * 64, "wasmBytes": 1})
+        return lock
+
+    def test_the_current_lock_refuses_superseded_evidence(self):
+        with self.assertRaises(ValueError):
+            v.check_proof_evidence(copy.deepcopy(LOCK), copy.deepcopy(self.EVIDENCE), self.honest)
+
     def honest(self, verifier, proof, publics):
         case = next(c for c in self.EVIDENCE["cases"] if c["verifier"] == verifier and c["proof"] == proof and c["publicInputs"] == publics)
         return case["expect"] if case["expect"] == "true" else "error: HostError: " + case["expect"]
 
     def test_evidence_replays_against_matching_verifier_answers(self):
-        names = v.check_proof_evidence(copy.deepcopy(LOCK), copy.deepcopy(self.EVIDENCE), self.honest)
+        names = v.check_proof_evidence(self.lock_for_evidence(), copy.deepcopy(self.EVIDENCE), self.honest)
         self.assertIn("valid", names)
 
     def test_a_verifier_accepting_tampered_input_fails_the_replay(self):
         with self.assertRaises(ValueError):
-            v.check_proof_evidence(copy.deepcopy(LOCK), copy.deepcopy(self.EVIDENCE), lambda *a: "true")
+            v.check_proof_evidence(self.lock_for_evidence(), copy.deepcopy(self.EVIDENCE), lambda *a: "true")
 
     def test_evidence_from_other_artifacts_or_unlocked_verifier_is_refused(self):
         ev = copy.deepcopy(self.EVIDENCE)
         ev["provingKeySha256"] = "0" * 64
         with self.assertRaises(ValueError):
-            v.check_proof_evidence(copy.deepcopy(LOCK), ev, self.honest)
+            v.check_proof_evidence(self.lock_for_evidence(), ev, self.honest)
         ev = copy.deepcopy(self.EVIDENCE)
         ev["cases"][0]["verifier"] = "CCW3LL6DAYESXPLCI5XVHYAM2I6XOW7PUAZLXDH4UAVETQN332B5XIHL"
         with self.assertRaises(ValueError):
-            v.check_proof_evidence(copy.deepcopy(LOCK), ev, self.honest)
+            v.check_proof_evidence(self.lock_for_evidence(), ev, self.honest)
 
 
 if __name__ == "__main__":

@@ -8,7 +8,7 @@ Privacy comes from zero-knowledge proofs in an upstream shielded pool on Stellar
 
 | Rail | Upstream | Hides | Status |
 | --- | --- | --- | --- |
-| Personal (default) | Stellar Private Payments (Nethermind), pinned at `25f64658` | Who pays whom and how much, for transfers inside the pool | Testnet with test assets: enabled. Mainnet: NO_GO. |
+| Personal (default) | Stellar Private Payments (Nethermind), pinned at `95f1e45` (cli-v0.5.0) | Who pays whom and how much, for transfers inside the pool | Testnet with test assets: enabled. Mainnet: NO_GO. |
 | Business (later, optional) | OpenZeppelin Confidential Token v0.8.0 | Amounts and balances; counterparties stay public | Not built. Mainnet: NO_GO. |
 
 NO_GO means no mainnet and no real value. It does not mean no Testnet.

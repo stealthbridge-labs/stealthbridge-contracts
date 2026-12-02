@@ -11,7 +11,7 @@ All of these are upstream contracts. StealthBridge does not deploy or administer
 | ASP membership / non-membership | Association sets: the blocklist pools require a non-membership proof |
 | Public-key registry (+ its verifier) | Optional, permanent binding of a Stellar address to its note and encryption keys, so senders can pay a `G…` address |
 
-Default rail: the EURC pool `CBQNV6RS…` (one pool per asset; a USDC pool is not deployed yet).
+Default rail: the EURC pool `CC3ON5MX…` (one pool per asset; a USDC pool is not deployed yet).
 
 ## How a payment uses them
 
