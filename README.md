@@ -68,36 +68,35 @@ Their source is preserved under the tag `archive/pre-confidential-reset`; their 
 
 | Rail | Upstream | Testnet | Mainnet |
 | --- | --- | --- | --- |
-| Personal shielded pool (default) | Stellar Private Payments `25f64658` | **Enabled with test assets** | **NO_GO** |
+| Personal shielded pool (default) | Stellar Private Payments `95f1e45` (cli-v0.5.0) | **Enabled with test assets** | **NO_GO** |
 | Business confidential token | OpenZeppelin `stellar-confidential` v0.8.0 | Not built | **NO_GO** |
 
 NO_GO means no mainnet and no real value. It does not mean no Testnet.
 
 Mainnet blockers recorded in the lock:
-- a single-party (`local`) trusted setup for every circuit;
+- the trusted setup is a small, best-effort ceremony (upstream asks for a larger one before mainnet);
 - unaudited upstream code;
 - pools, admin and association sets operated by a third party;
-- the npm client not yet tied to a source commit;
 - no durable event archive beyond the ~7-day RPC window yet;
-- upstream client deposit-flow tests failing at the pin.
+- upstream test suite not yet re-run at the new pin, and no USDC pool on Testnet.
 
 ## The contracts StealthBridge uses (Testnet)
 
-Deployed and administered by Nethermind (deployment ledger 5,936,728). StealthBridge does not deploy or administer them.
+Deployed and administered by Nethermind (redeployed 2026-12-01, deployment ledger 6,008,353, ceremony keys). StealthBridge does not deploy or administer them.
 
 | Role | Contract id | Code (sha256) |
 | --- | --- | --- |
-| Pool, EURC, no view key (**default**) | [`CBQNV6RSE42CUKGWYCPPWKALTKCQJFDJKGAFYCICZJ7DO6JMCUCZRYWX`](https://stellar.expert/explorer/testnet/contract/CBQNV6RSE42CUKGWYCPPWKALTKCQJFDJKGAFYCICZJ7DO6JMCUCZRYWX) | `830977a5…41fb` |
-| Pool, XLM, no view key | [`CCW3LL6DAYESXPLCI5XVHYAM2I6XOW7PUAZLXDH4UAVETQN332B5XIHL`](https://stellar.expert/explorer/testnet/contract/CCW3LL6DAYESXPLCI5XVHYAM2I6XOW7PUAZLXDH4UAVETQN332B5XIHL) | `830977a5…41fb` |
-| Pool, XLM, `traceable` view key | [`CAJAMQMMM5CMRY6OOHFAZSDN2UXX5ACXGF2VANERZLXWTUMCDICYW6TO`](https://stellar.expert/explorer/testnet/contract/CAJAMQMMM5CMRY6OOHFAZSDN2UXX5ACXGF2VANERZLXWTUMCDICYW6TO) | `0b034947…1165` |
-| Pool, XLM, `viewOnly` view key | [`CAP74XRK6XWUYL2BTVWHUBUPOB5UHXFDRNK6LAFP42RRC7EWYORFSFZH`](https://stellar.expert/explorer/testnet/contract/CAP74XRK6XWUYL2BTVWHUBUPOB5UHXFDRNK6LAFP42RRC7EWYORFSFZH) | `0b034947…1165` |
-| Groth16 verifier, policy B | [`CCGCOFDOT5BLUK75IJM7WDTJZNWEATYY2Z7ZWVPWCC4BUFT6WYH26DNJ`](https://stellar.expert/explorer/testnet/contract/CCGCOFDOT5BLUK75IJM7WDTJZNWEATYY2Z7ZWVPWCC4BUFT6WYH26DNJ) | `2a65dacf…730f` |
-| Groth16 verifier, policy B + traceable key | [`CAGY64AXMW54ZI2RE6MUEYCTFJ5XVMRZQNOBXW7JN3OZIEIDLJCTYKYX`](https://stellar.expert/explorer/testnet/contract/CAGY64AXMW54ZI2RE6MUEYCTFJ5XVMRZQNOBXW7JN3OZIEIDLJCTYKYX) | `5ac40902…84c4` |
-| Groth16 verifier, policy B + view-only key | [`CDAT6XQV2W4PJQUEQ5VGHV4ORZQ6N3VYMJUETQ5ALYKOBJMZ2A5BYCMB`](https://stellar.expert/explorer/testnet/contract/CDAT6XQV2W4PJQUEQ5VGHV4ORZQ6N3VYMJUETQ5ALYKOBJMZ2A5BYCMB) | `4a338693…1f71` |
-| ASP membership (allowlist tree) | [`CA6LPZEAKZJD4F5R2GRVI4KNZBJMK7II3GXKDIWD7ZCKPJAHTLCTGQ7M`](https://stellar.expert/explorer/testnet/contract/CA6LPZEAKZJD4F5R2GRVI4KNZBJMK7II3GXKDIWD7ZCKPJAHTLCTGQ7M) | `3fe2e169…1aec` |
-| ASP non-membership (blocklist tree) | [`CBDFZZZENBZTC4R2PEHTTBJR7SJLAW2UL3PBK7TO5TU2R4SVW67VVZJP`](https://stellar.expert/explorer/testnet/contract/CBDFZZZENBZTC4R2PEHTTBJR7SJLAW2UL3PBK7TO5TU2R4SVW67VVZJP) | `0c2db3f5…ba2e` |
-| Public-key registry | [`CDWAK76PYFEJDBLJGKPYNZAUP7CPVM5BEALB5S2KLV35RNXVAXWVRQ3V`](https://stellar.expert/explorer/testnet/contract/CDWAK76PYFEJDBLJGKPYNZAUP7CPVM5BEALB5S2KLV35RNXVAXWVRQ3V) | `69536f7c…919b` |
-| Public-key registry verifier | [`CCZUEBGVJ6VYX6Y5KLGVHCJQVZRRGRORWVYBCTJWXRF554QSNR7JD2IL`](https://stellar.expert/explorer/testnet/contract/CCZUEBGVJ6VYX6Y5KLGVHCJQVZRRGRORWVYBCTJWXRF554QSNR7JD2IL) | `3f8d6905…95f3` |
+| Pool, EURC, no view key (**default**) | [`CC3ON5MXB3BC6GIOUG55XKGZWOI6J7D62FROSO7ELUNPP6R2AQMJHLXZ`](https://stellar.expert/explorer/testnet/contract/CC3ON5MXB3BC6GIOUG55XKGZWOI6J7D62FROSO7ELUNPP6R2AQMJHLXZ) | `12f113fd…8fa1` |
+| Pool, XLM, no view key | [`CCVQ542UHTVJ7IMRH4A4X5IPPY5FTOHONQLFXBKRAOTSQBIIBW7RR3ZI`](https://stellar.expert/explorer/testnet/contract/CCVQ542UHTVJ7IMRH4A4X5IPPY5FTOHONQLFXBKRAOTSQBIIBW7RR3ZI) | `12f113fd…8fa1` |
+| Pool, XLM, `traceable` view key | [`CAVKVIEFOC4B3AZA5MSU4MJH2V7ULR2BDUJSVKHK7V34YSAOTWH7TOOE`](https://stellar.expert/explorer/testnet/contract/CAVKVIEFOC4B3AZA5MSU4MJH2V7ULR2BDUJSVKHK7V34YSAOTWH7TOOE) | `5085a0c3…7b67` |
+| Pool, XLM, `viewOnly` view key | [`CA4S52TVEJPR22FQ7YOMFJGPSHDZA45CI5A6RFODWZZFGQM7MXATP6VP`](https://stellar.expert/explorer/testnet/contract/CA4S52TVEJPR22FQ7YOMFJGPSHDZA45CI5A6RFODWZZFGQM7MXATP6VP) | `5085a0c3…7b67` |
+| Groth16 verifier, policy B | [`CAVJXXERGEV7NB2YHCY4JOGMS4XRLTCHMTS4AZ2FRKYGYRDFMPDDK3QN`](https://stellar.expert/explorer/testnet/contract/CAVJXXERGEV7NB2YHCY4JOGMS4XRLTCHMTS4AZ2FRKYGYRDFMPDDK3QN) | `d04e936f…b112` |
+| Groth16 verifier, policy B + traceable key | [`CAD62LCTZTK7ASWO3EIP6QPWUDOMZ257UCHCJUTILGWJGEIUW4PJPGVA`](https://stellar.expert/explorer/testnet/contract/CAD62LCTZTK7ASWO3EIP6QPWUDOMZ257UCHCJUTILGWJGEIUW4PJPGVA) | `f9bb458a…6800` |
+| Groth16 verifier, policy B + view-only key | [`CCPJXGH6QF2BN4J6HJ5NIEFWLIFTXHVR6NEAD3SQLC2HD54MXDMT7WDW`](https://stellar.expert/explorer/testnet/contract/CCPJXGH6QF2BN4J6HJ5NIEFWLIFTXHVR6NEAD3SQLC2HD54MXDMT7WDW) | `2c2c18f8…ff03` |
+| ASP membership (allowlist tree) | [`CC26UWXBC4R4BY6ZYVR4AEMO7B3GFFNACTP4INEFBYY6VBLHC6C5Z2IB`](https://stellar.expert/explorer/testnet/contract/CC26UWXBC4R4BY6ZYVR4AEMO7B3GFFNACTP4INEFBYY6VBLHC6C5Z2IB) | `200de644…cb2c` |
+| ASP non-membership (blocklist tree) | [`CBXH44FMBAFG2BDW45PPGNSHDROBB3TBXHIP76VJRM6EOS5RMGPCBERJ`](https://stellar.expert/explorer/testnet/contract/CBXH44FMBAFG2BDW45PPGNSHDROBB3TBXHIP76VJRM6EOS5RMGPCBERJ) | `eefb6151…e9cc` |
+| Public-key registry | [`CCBS7EWK4FVHAZ6FFYDHCPCWCWQCXANQFCACVI4R5357KY6NQNWR4EXS`](https://stellar.expert/explorer/testnet/contract/CCBS7EWK4FVHAZ6FFYDHCPCWCWQCXANQFCACVI4R5357KY6NQNWR4EXS) | `10bf90ef…c91d` |
+| Public-key registry verifier | [`CDZ42C6UM3H3VKUOHQ5M3GDM65YQYBAQQDPIZPS7NQSBNEXM6QBTKYDT`](https://stellar.expert/explorer/testnet/contract/CDZ42C6UM3H3VKUOHQ5M3GDM65YQYBAQQDPIZPS7NQSBNEXM6QBTKYDT) | `2ba5b3f6…cb20` |
 
 All pools use the `blocklist` policy: a transaction must prove its note key is not in the non-membership tree. StealthBridge defaults to pools **without** a global view key; the `traceable` and `viewOnly` pools let a view-key authority see more.
 
@@ -107,9 +106,9 @@ All pools use the `blocklist` policy: a transaction must prove its note key is n
 
 | Field | Contents |
 | --- | --- |
-| `upstream` | Repository, license, deployment commit, CLI release `cli-v0.4.0` (commit and asset sha256), circuits release `circuits-v0.7`, npm client `stellar-private-payments@0.4.0` with integrity, git blob hashes of key source files |
-| `toolchain` | Rust 1.97.1, soroban-sdk 28.0.0, Stellar CLI 30.0.1, read from the deployed WASM's metadata |
-| `cryptography` | Groth16 on BN254, Poseidon2, live circuit `policy_tx_2_2_B`, its R1CS / graph / proving-key hashes, trusted setup `local` |
+| `upstream` | Repository, license, deployment commit, CLI release `cli-v0.5.0` (commit and asset sha256, including the Linux `spp` binary), circuits release `circuits-v0.8`, npm client `stellar-private-payments@0.5.0` with integrity and its SLSA provenance commit, git blob hashes of key source files |
+| `toolchain` | Rust 1.97.1, soroban-sdk 29.0.1, Stellar CLI 30.0.1, read from the deployed WASM's metadata |
+| `cryptography` | Groth16 on BN254, Poseidon2, live circuit `policy_tx_2_2_B`, its R1CS / graph / proving-key hashes, trusted setup `ceremony` |
 | `testnetDeployment` | Every contract above, with id, role, asset, policy, view-key mode, WASM sha256 and size |
 | `reproduction` | Byte-identical rebuild, proof accepted by the live verifier, upstream test-suite results, integration rules |
 | `release` | `{ testnet, mainnet }`. The verifier refuses a bare verdict, a Testnet-enabled rail without a locked deployment, and mainnet `GO` while blockers, a single-party setup or unaudited code remain |
@@ -118,7 +117,7 @@ All pools use the `blocklist` policy: a transaction must prove its note key is n
 ## Verification you can run
 
 ```bash
-python3 -m unittest discover -s scripts -p 'test_*.py'          # lock rules (11 tests)
+python3 -m unittest discover -s scripts -p 'test_*.py'          # lock rules (12 tests)
 python3 scripts/verify_privacy_dependency_lock.py              # offline: structure, hashes, StrKey checksums, release rules
 python3 scripts/verify_privacy_dependency_lock.py --live       # fetch each Testnet WASM and compare sha256 (read-only)
 python3 scripts/verify_privacy_dependency_lock.py --sources    # re-hash pinned upstream source blobs on GitHub
@@ -134,7 +133,7 @@ None of these sign, submit or deploy anything. `--live-proof` uses a read-only s
 3. Runs `stellar contract build --optimize` for `pool` and `pool-gvk`.
 4. Compares sha256 with the locked Testnet code.
 
-CI runs it on every push, installing the CLI from the digest-pinned release asset. Result at `25f64658`: `pool.wasm` `830977a5…` and `pool_gvk.wasm` `0b034947…`, byte-identical.
+CI runs it on every push, installing the CLI from the digest-pinned release asset. Result at `95f1e45`: `pool.wasm` `12f113fd…` and `pool_gvk.wasm` `5085a0c3…`, byte-identical.
 
 ## Recorded evidence
 
@@ -143,7 +142,7 @@ CI runs it on every push, installing the CLI from the digest-pinned release asse
 | [`integrations/evidence/nethermind-policy-b-testnet-verifier.v1.json`](integrations/evidence/nethermind-policy-b-testnet-verifier.v1.json) | A Groth16 proof from the released proving key is **accepted by the live Testnet verifier**; tampered input, tampered proof, missing input and the wrong verifier key are rejected. Integration rule: the verifier alone accepts a non-canonical public input that the pool rejects, so never call a verifier directly. |
 | [`integrations/evidence/oz-passkey-pool-authorization.v1.json`](integrations/evidence/oz-passkey-pool-authorization.v1.json) | An **OpenZeppelin passkey account authorises a real pool deposit** (exact Testnet WASM, real SAC, real proof, no auth mocking). It also records the exact authorisation tree the backend relay allows, and the refusals: no nested transfer, a corrupted signature, ext_data changed after signing. |
 
-Upstream's own end-to-end suite at the pin, run with the released Testnet keys: 44 passed, including every adversarial contract test. 10 client deposit-flow tests fail, as they do in upstream CI.
+The proof evidence and upstream's end-to-end suite (44 passed, 10 client deposit-flow failures) were recorded at the previous pin `25f64658` and have not been re-run at `95f1e45`; `--live-proof` refuses the old evidence. The Testnet transactions from `spp_e2e.sh` exercise the live verifier instead.
 
 ## What a private payment reveals
 
@@ -168,11 +167,11 @@ A local Stellar network is the place to develop against the pool before touching
 docker run -d --rm --name sb-local-stellar -p 8000:8000 docker.io/stellar/quickstart:latest --local --enable rpc
 # upstream deploy script, building from the pinned source
 git clone https://github.com/NethermindEth/stellar-private-payments && cd stellar-private-payments
-git checkout 25f64658e5c26e0f7aac4b35e68f0fed1507cb83
+git checkout 95f1e4590b3ef0bec5d836d2f51d2b47b42e290e
 deployments/scripts/deploy.sh local --help
 ```
 
-On 2026-11-30 the pinned pool, verifier, ASP contracts and key registry were deployed to a local quickstart (code hashes identical to Testnet). The upstream CLI then ran register, deposit, private transfer, scan and withdraw end to end, about 75 s per step, using the released circuit bundle. The transfer's on-chain envelope names the payer and no recipient. A reproducible script for this (`scripts/spp_local_e2e.sh`) is Phase 1's first task.
+`scripts/spp_e2e.sh local` does all of this: it deploys the pinned contracts to a quickstart on `127.0.0.1:8000` with throwaway keys, then runs register, shield, private send, scan and withdraw with the released `spp` binary and circuits (each verified against the lock) and prints every transaction hash. CI runs it on every push. `scripts/spp_e2e.sh testnet [--asset xlm|eurc]` runs the same flow against the locked Testnet pool with the disposable `sb_customer_test` / `sb_guardian_test` keys.
 
 ## Repository layout
 

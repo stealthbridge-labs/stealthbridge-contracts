@@ -47,3 +47,39 @@ jobs:
         run: rustup toolchain install 1.97.1 --profile minimal --target wasm32v1-none
       - name: Rebuild the locked SPP pool contracts and compare hashes
         run: scripts/reproduce_spp_pool.sh "$RUNNER_TEMP/spp"
+  spp-e2e-local:
+    # Section 6 flow on a local quickstart (never Testnet): deploy the pinned
+    # SPP contracts, then register, shield, private send, scan and withdraw
+    # with the released spp binary and circuits, verified against the lock.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      STELLAR_CLI_VERSION: "30.0.1"
+      STELLAR_CLI_SHA256: "48c70074020e09af0a3ebbd2bf62d53c9aec47935e49a112d3cd90fb4e37658f"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Stellar CLI (digest-pinned release asset)
+        run: |
+          asset="stellar-cli-${STELLAR_CLI_VERSION}-x86_64-unknown-linux-gnu.tar.gz"
+          curl -fsSL -o "$asset" "https://github.com/stellar/stellar-cli/releases/download/v${STELLAR_CLI_VERSION}/${asset}"
+          echo "${STELLAR_CLI_SHA256}  ${asset}" | sha256sum -c -
+          mkdir -p "$HOME/.local/bin" && tar -xzf "$asset" -C "$HOME/.local/bin" stellar
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Rust target for upstream's pinned toolchain
+        run: rustup toolchain install 1.97.1 --profile minimal --target wasm32v1-none
+      - name: Local Stellar network
+        run: |
+          docker run -d --rm --name sb-local-stellar -p 8000:8000 docker.io/stellar/quickstart:latest --local --enable rpc
+          for i in $(seq 1 60); do
+            curl -sf -X POST http://127.0.0.1:8000/rpc -H 'content-type: application/json' \
+              -d '{"jsonrpc":"2.0","id":1,"method":"getHealth"}' | grep -q healthy && exit 0
+            sleep 5
+          done
+          exit 1
+      - name: Register, shield, private send, scan, withdraw (local)
+        run: scripts/spp_e2e.sh local --work "$RUNNER_TEMP/spp-e2e"
+      - name: Transaction hashes
+        if: always()
+        run: cat "$RUNNER_TEMP/spp-e2e/local/txs.json" || true
