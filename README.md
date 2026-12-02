@@ -11,7 +11,7 @@
 ![Network: Stellar Testnet](https://img.shields.io/badge/network-Stellar%20Testnet-0d7867)
 ![Mainnet: NO_GO](https://img.shields.io/badge/mainnet-NO__GO-b42820)
 ![Toolchain: Rust 1.97.1 · CLI 30.0.1](https://img.shields.io/badge/toolchain-Rust%201.97.1%20·%20Stellar%20CLI%2030.0.1-0f1c24)
-![License: MIT](https://img.shields.io/badge/license-MIT-0f1c24)
+![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-0f1c24)
 
 </div>
 
@@ -38,7 +38,7 @@
 
 ## What this is
 
-StealthBridge is open-source financial infrastructure on Stellar for private cross-border stablecoin payments. Individuals and businesses send USDC and EURC without exposing who paid whom or how much on the public ledger, using zero-knowledge proofs and passkey smart accounts.
+StealthBridge is open-source financial infrastructure on Stellar being built for privacy-preserving cross-border stablecoin payments for individuals, businesses and fintech providers. This repository does not implement the application or payment orchestration. It pins, reproduces and verifies the upstream Soroban components that supply the Personal shielded-pool capability and supports later reviewed account integrations.
 
 The on-chain privacy comes from upstream contracts:
 
@@ -149,7 +149,7 @@ The proof evidence and upstream's end-to-end suite (44 passed, 10 client deposit
 | Step | Public on the ledger | Hidden |
 | --- | --- | --- |
 | Shield (deposit) | Depositing account, amount, time, pool | Which note was created for whom |
-| Private send | That the submitting account made a pool transaction, time, fee payer | **Recipient and amount** |
+| Private send | Submitting account, time, fee payer and pool | **Recipient and amount** (and spent-note details) |
 | Withdraw | Receiving account, amount, time | Which deposit paid for it |
 
 Also public or linkable:
@@ -217,6 +217,6 @@ See [ROADMAP.md](ROADMAP.md):
 - [CONTRIBUTING.md](CONTRIBUTING.md): checks and rules.
 - [SECURITY.md](SECURITY.md): report vulnerabilities privately through GitHub security advisories. Upstream issues go to their maintainers too.
 - [Code of Conduct](CODE_OF_CONDUCT.md).
-- MIT [license](LICENSE). Upstream: Stellar Private Payments (Apache-2.0; circomlib LGPL-3.0; circuit tooling GPL-3.0 notices), OpenZeppelin Stellar Contracts (MIT).
+- [Apache-2.0 license](LICENSE).  Upstream: Stellar Private Payments (Apache-2.0; circomlib LGPL-3.0; circuit tooling GPL-3.0 notices), OpenZeppelin Stellar Contracts (MIT).
 
 Related: [Frontend](https://github.com/stealthbridge-labs/stealthbridge-frontend) · [SDK](https://github.com/stealthbridge-labs/stealthbridge-sdk) · [Backend](https://github.com/stealthbridge-labs/stealthbridge-backend) · [Organisation](https://github.com/stealthbridge-labs)
