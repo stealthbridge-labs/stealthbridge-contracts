@@ -1,7 +1,9 @@
 import copy
 import hashlib
 import json
+import os
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import verify_privacy_dependency_lock as v
@@ -93,6 +95,22 @@ class PrivacyLockTest(unittest.TestCase):
         self.assertEqual(v.check_sources(lock, lambda repo, commit, path: next(s for (r, p), s in expected.items() if p == path)), len(expected))
         with self.assertRaises(ValueError):
             v.check_sources(lock, lambda repo, commit, path: "0" * 40)
+
+    def test_github_blob_lookup_uses_the_read_only_workflow_token(self):
+        class Response:
+            def __enter__(self):
+                return self
+            def __exit__(self, *_args):
+                return False
+            def read(self):
+                return b'{"sha":"0123456789abcdef0123456789abcdef01234567"}'
+
+        with patch.dict(os.environ, {"GITHUB_TOKEN": "read-only-test-token"}):
+            with patch.object(v, "urlopen", return_value=Response()) as open_url:
+                actual = v.github_blob_sha("owner/repo", "deadbeef", "src/file.rs")
+        request = open_url.call_args.args[0]
+        self.assertEqual(request.get_header("Authorization"), "Bearer read-only-test-token")
+        self.assertEqual(actual, "0123456789abcdef0123456789abcdef01234567")
 
 
 class ProofEvidenceTest(unittest.TestCase):

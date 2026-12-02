@@ -23,6 +23,8 @@ jobs:
       - name: Canonical privacy lock (per-network release, fail-closed mainnet)
         run: python3 scripts/verify_privacy_dependency_lock.py
       - name: Pinned upstream source blobs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/verify_privacy_dependency_lock.py --sources
   reproduce-spp:
     # Toolchain gate: Stellar CLI 30.0.1 + upstream's pinned Rust must rebuild

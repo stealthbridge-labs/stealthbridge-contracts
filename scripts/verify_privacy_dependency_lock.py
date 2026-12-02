@@ -15,6 +15,7 @@ Read-only: uses `stellar contract fetch` and public GitHub reads only.
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
@@ -157,7 +158,13 @@ def check_proof_evidence(lock, evidence, simulate=simulate_verify):
 
 def github_blob_sha(repo, commit, path):
     url = f"https://api.github.com/repos/{repo}/contents/{path}?ref={commit}"
-    with urlopen(Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "stealthbridge-lock-check"}), timeout=30) as r:
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "stealthbridge-lock-check"}
+    # GitHub-hosted runners share unauthenticated API quota. Use the workflow's
+    # read-only token when present so source verification is deterministic.
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    with urlopen(Request(url, headers=headers), timeout=30) as r:
         return json.load(r)["sha"]
 
 
