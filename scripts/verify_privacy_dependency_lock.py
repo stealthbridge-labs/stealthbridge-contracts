@@ -100,6 +100,10 @@ def validate(lock):
     for stem, arts in personal["cryptography"].get("circuitArtifacts", {}).items():
         for kind, digest in arts.items():
             require(SHA256.match(digest), f"bad circuit artifact hash {stem}/{kind}")
+    up = personal.get("upstream", {})
+    npm, cli = up.get("npmClient", {}), up.get("cliRelease", {})
+    require(SHA1.match(npm.get("provenanceCommit", "")) and npm["provenanceCommit"] == cli.get("commit"),
+            "personal rail: the npm client's provenance commit must be the CLI release commit (one upstream build)")
     business = rails["business-confidential-token"]
     require("UltraHonk" in business["cryptography"]["proofSystem"], "business rail must be the pinned UltraHonk token")
     require(business["clientSdk"].get("official", "").startswith("none"),

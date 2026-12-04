@@ -113,6 +113,17 @@ class PrivacyLockTest(unittest.TestCase):
         self.assertEqual(actual, "0123456789abcdef0123456789abcdef01234567")
 
 
+class ClientPinTest(unittest.TestCase):
+    def test_npm_client_and_cli_must_come_from_one_commit(self):
+        lock = copy.deepcopy(LOCK)
+        lock["rails"]["personal-shielded-pool"]["upstream"]["npmClient"]["provenanceCommit"] = "cebb972b5872cba3a1cc40bcdfab297168ccc1d7"
+        with self.assertRaises(ValueError):
+            v.validate(lock)
+        lock["rails"]["personal-shielded-pool"]["upstream"]["npmClient"].pop("provenanceCommit")
+        with self.assertRaises(ValueError):
+            v.validate(lock)
+
+
 class ProofEvidenceTest(unittest.TestCase):
     EVIDENCE = json.loads((Path(__file__).resolve().parents[1] /
                            "integrations/evidence/nethermind-policy-b-testnet-verifier.v1.json").read_text())
