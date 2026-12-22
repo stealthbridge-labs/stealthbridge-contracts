@@ -15,10 +15,17 @@
 
 </div>
 
+## Demo
+
+[![StealthBridge demo: private stablecoin payments on Stellar Testnet](https://img.youtube.com/vi/QFb6yyijFn4/hqdefault.jpg)](https://www.youtube.com/watch?v=QFb6yyijFn4)
+
+Watch the product demo on YouTube (Stellar Testnet, test assets only).
+
 ---
 
 ## Contents
 
+- [Demo](#demo)
 - [What this is](#what-this-is)
 - [Why no contracts of our own](#why-no-contracts-of-our-own)
 - [Status](#status)
