@@ -48,7 +48,7 @@ The on-chain privacy comes from upstream contracts:
   - in-pool transfers are proven with Groth16 zero-knowledge proofs, so who received what is hidden;
   - association-set (ASP) contracts for compliance screening;
   - a public-key registry so senders can pay a Stellar address.
-- **[OpenZeppelin `stellar-accounts`](https://github.com/OpenZeppelin/stellar-contracts)** v0.8.0: audited passkey smart accounts, used for seedless onboarding (Phase 1b).
+- **[OpenZeppelin `stellar-accounts`](https://github.com/OpenZeppelin/stellar-contracts)** v0.8.0: audited passkey smart accounts, used for seedless onboarding and for the business treasury (our profiles of the library are unaudited).
 - **OpenZeppelin Confidential Token** v0.8.0: a later, optional rail that hides amounts but not counterparties. Not built.
 
 This repository records exactly which versions StealthBridge uses, proves the deployed code is that version, and states what each rail hides and reveals.
@@ -72,6 +72,9 @@ The one exception is the [passkey account profile](#passkey-account-profile): a 
 | Rail | Upstream | Testnet | Mainnet |
 | --- | --- | --- | --- |
 | Personal shielded pool (default) | Stellar Private Payments `95f1e45` (cli-v0.5.0) | **Enabled with test assets** | **NO_GO** |
+| USDC pool | Upstream pool WASM, byte-identical, deployed by StealthBridge (upstream has no USDC pool) | **Enabled with test assets** | **NO_GO** |
+| Passkey account `personal-passkey-v1` | OpenZeppelin `stellar-accounts` v0.8.0 | Deployed (test instance) | **NO_GO** |
+| Business treasury `treasury-v1` | OpenZeppelin `stellar-accounts` v0.8.0 | Deployed (one test treasury) | **NO_GO** |
 | Business confidential token | OpenZeppelin `stellar-confidential` v0.8.0 | Not built | **NO_GO** |
 
 NO_GO means no mainnet and no real value. It does not mean no Testnet.
@@ -80,12 +83,13 @@ Mainnet blockers recorded in the lock:
 - the trusted setup is a small, best-effort ceremony (upstream asks for a larger one before mainnet);
 - unaudited upstream code;
 - pools, admin and association sets operated by a third party;
-- no durable event archive beyond the ~7-day RPC window yet;
-- upstream test suite not yet re-run at the new pin, and no USDC pool on Testnet.
+- event history beyond the ~7-day RPC window comes only from StealthBridge's own archive (the backend's `/v1/history`, Vercel + Neon), not from upstream: one operator, no independent replica;
+- upstream's test suite not yet re-run at the current pin `95f1e45`;
+- the USDC pool is StealthBridge's own Testnet deployment; a production USDC pool is a Phase 5 decision.
 
 ## The contracts StealthBridge uses (Testnet)
 
-Deployed and administered by Nethermind (redeployed 2026-12-01, deployment ledger 6,008,353, ceremony keys). StealthBridge does not deploy or administer them.
+Deployed and administered by Nethermind (redeployed 2026-12-01, deployment ledger 6,008,353, ceremony keys), except the USDC pool. StealthBridge does not deploy or administer the others.
 
 | Role | Contract id | Code (sha256) |
 | --- | --- | --- |
@@ -93,6 +97,7 @@ Deployed and administered by Nethermind (redeployed 2026-12-01, deployment ledge
 | Pool, XLM, no view key | [`CCVQ542UHTVJ7IMRH4A4X5IPPY5FTOHONQLFXBKRAOTSQBIIBW7RR3ZI`](https://stellar.expert/explorer/testnet/contract/CCVQ542UHTVJ7IMRH4A4X5IPPY5FTOHONQLFXBKRAOTSQBIIBW7RR3ZI) | `12f113fd…8fa1` |
 | Pool, XLM, `traceable` view key | [`CAVKVIEFOC4B3AZA5MSU4MJH2V7ULR2BDUJSVKHK7V34YSAOTWH7TOOE`](https://stellar.expert/explorer/testnet/contract/CAVKVIEFOC4B3AZA5MSU4MJH2V7ULR2BDUJSVKHK7V34YSAOTWH7TOOE) | `5085a0c3…7b67` |
 | Pool, XLM, `viewOnly` view key | [`CA4S52TVEJPR22FQ7YOMFJGPSHDZA45CI5A6RFODWZZFGQM7MXATP6VP`](https://stellar.expert/explorer/testnet/contract/CA4S52TVEJPR22FQ7YOMFJGPSHDZA45CI5A6RFODWZZFGQM7MXATP6VP) | `5085a0c3…7b67` |
+| Pool, USDC, no view key (**StealthBridge's own**, admin `sb_protocol_deployer`; uses upstream's verifier, association sets and registry) | [`CAUNYGM7IKHPSSORJ2Z5WJMN27PWDTCXVLOWJIS4PVS7UXX3CF27O2QC`](https://stellar.expert/explorer/testnet/contract/CAUNYGM7IKHPSSORJ2Z5WJMN27PWDTCXVLOWJIS4PVS7UXX3CF27O2QC) | `12f113fd…8fa1` |
 | Groth16 verifier, policy B | [`CAVJXXERGEV7NB2YHCY4JOGMS4XRLTCHMTS4AZ2FRKYGYRDFMPDDK3QN`](https://stellar.expert/explorer/testnet/contract/CAVJXXERGEV7NB2YHCY4JOGMS4XRLTCHMTS4AZ2FRKYGYRDFMPDDK3QN) | `d04e936f…b112` |
 | Groth16 verifier, policy B + traceable key | [`CAD62LCTZTK7ASWO3EIP6QPWUDOMZ257UCHCJUTILGWJGEIUW4PJPGVA`](https://stellar.expert/explorer/testnet/contract/CAD62LCTZTK7ASWO3EIP6QPWUDOMZ257UCHCJUTILGWJGEIUW4PJPGVA) | `f9bb458a…6800` |
 | Groth16 verifier, policy B + view-only key | [`CCPJXGH6QF2BN4J6HJ5NIEFWLIFTXHVR6NEAD3SQLC2HD54MXDMT7WDW`](https://stellar.expert/explorer/testnet/contract/CCPJXGH6QF2BN4J6HJ5NIEFWLIFTXHVR6NEAD3SQLC2HD54MXDMT7WDW) | `2c2c18f8…ff03` |
@@ -289,7 +294,7 @@ scripts/
   verify_privacy_dependency_lock.py (+ tests)
   verify_ceremony.py, wasm_report.py (+ tests)
   reproduce_spp_pool.sh
-deployments/testnet/                passkey account manifest; historical records of removed deployments
+deployments/testnet/                passkey account and business treasury manifests; historical records of removed deployments
 PRIVACY-MODEL.md                    canonical privacy model for all repositories
 ```
 
@@ -298,7 +303,7 @@ PRIVACY-MODEL.md                    canonical privacy model for all repositories
 | Tool | Version | Why |
 | --- | --- | --- |
 | Rust | 1.97.1 (`rust-toolchain.toml`, with `wasm32v1-none`) | What the pinned pool was built with |
-| soroban-sdk | 28.0.0 | Pool dependency at the pin |
+| soroban-sdk | 28.0.0 (account contracts), 29.0.1 (the pool and the passkey test workspace) | OpenZeppelin v0.8.0 requires 28; the pinned pool was built with 29 |
 | Stellar CLI | 30.0.1 (release asset sha256 `48c70074…`) | Builds and deploys the pinned release |
 | Python | 3.11+ | Lock verifier |
 
@@ -313,8 +318,8 @@ PRIVACY-MODEL.md                    canonical privacy model for all repositories
 ## Roadmap
 
 See [ROADMAP.md](ROADMAP.md):
-- **Phase 1:** a scripted local end-to-end run, then the same flow on the Testnet EURC pool with disposable keys.
-- **Phase 1b:** lock the OpenZeppelin passkey-account artifacts.
+- **Phase 1 (done on Testnet):** a scripted local end-to-end run (`scripts/spp_e2e.sh local`, in CI on every push), and the same flow on the Testnet pools with disposable keys.
+- **Phase 1b (done on Testnet):** the OpenZeppelin passkey account profile, built, deployed and recorded in `deployments/testnet/personal-passkey-account.v1.json`.
 - **Phase 5:** a USDC pool or production partner, a multi-party trusted setup and an independent audit before any mainnet discussion.
 
 ## Contributing, security, license

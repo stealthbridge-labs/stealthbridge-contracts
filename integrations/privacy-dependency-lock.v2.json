@@ -213,7 +213,7 @@
         "Trusted setup is a small, best-effort ceremony; upstream asks for a larger, decentralized one before mainnet.",
         "Upstream code unaudited.",
         "Pools, admin and association sets are operated by a third party.",
-        "Durable note and event indexing beyond the ~7-day RPC event window not yet built.",
+        "Event history beyond the ~7-day RPC event window comes only from StealthBridge's own archive (backend /v1/history on Vercel + Neon), not from upstream: one operator, no independent replica.",
         "Upstream test suite not yet re-run at the new pin. The USDC pool is StealthBridge's own Testnet deployment (upstream has none); a production USDC pool is a Phase 5 decision."
       ]
     },
